@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABE Movement — Protecting the Shield</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&family=Barlow:ital,wght@0,300;0,400;0,600;1,400&display=swap');
+        
+        :root {
+            --pure-black: #000000;
+            --off-black: #0a0a0a;
+            --pure-white: #ffffff;
+            --off-white: #f8f8f8;
+            --gray-dark: #222222;
+            --gray-mid: #666666;
+            --gray-light: #cccccc;
+            --field-green: #1a1a1a;
+            --alert-red: #ff3333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        ::selection {
+            background: var(--pure-white);
+            color: var(--pure-black);
+            mix-blend-mode: difference;
+        }
+        
+        body {
+            font-family: 'Barlow', sans-serif;
+            background: var(--pure-black);
+            color: var(--pure-white);
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Football Field Background Pattern */
+        .field-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.15;
+            background-image: 
+                /* Yard lines */
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 9.5%,
+                    rgba(255,255,255,0.3) 9.5%,
+                    rgba(255,255,255,0.3) 10%
+                ),
+                /* Hash marks */
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 48px,
+                    rgba(255,255,255,0.2) 48px,
+                    rgba(255,255,255,0.2) 50px,
+                    transparent 50px,
+                    transparent 98px,
+                    rgba(255,255,255,0.2) 98px,
+                    rgba(255,255,255,0.2) 100px
+                );
+            background-size: 100% 100%, 100% 100px;
+            animation: fieldScroll 30s linear infinite;
+        }
+        
+        @keyframes fieldScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(10%); }
+        }
+        
+        /* Football Icons Floating */
+        .football-icon {
+            position: fixed;
+            font-size: 2rem;
+            opacity: 0.05;
+            animation: float 20s infinite ease-in-out;
+            z-index: 0;
+            transform: rotate(-45deg);
+        }
+        
+        .football-icon:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+        .football-icon:nth-child(2) { top: 20%; right: 15%; animation-delay: 3s; }
+        .football-icon:nth-child(3) { top: 60%; left: 5%; animation-delay: 6s; }
+        .football-icon:nth-child(4) { top: 80%; right: 10%; animation-delay: 9s; }
+        .football-icon:nth-child(5) { top: 40%; right: 30%; animation-delay: 12s; }
+        .football-icon:nth-child(6) { top: 50%; left: 20%; animation-delay: 15s; }
+        
+        @keyframes float {
+            0%, 100% { transform: rotate(-45deg) translateY(0px); }
+            50% { transform: rotate(-45deg) translateY(-20px); }
+        }
+        
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 2rem 4rem;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, transparent 100%);
+            animation: navSlide 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        @keyframes navSlide {
+            from { transform: translateY(-100%); }
+        }
+        
+        .nav-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .logo {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .logo::before {
+            content: '🏈';
+            font-size: 1.5rem;
+            animation: spin 4s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .nav-hashtag {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            padding: 0.5rem 1.5rem;
+            border: 2px solid var(--pure-white);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-hashtag:hover {
+            background: var(--pure-white);
+            color: var(--pure-black);
+            transform: scale(1.05);
+        }
+        
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            padding: 4rem 2rem;
+        }
+        
+        .hero-content {
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+            animation: heroFade 1.2s ease-out;
+        }
+        
+        @keyframes heroFade {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .massive-abe {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(10rem, 25vw, 20rem);
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            line-height: 0.9;
+            margin-bottom: 2rem;
+            position: relative;
+            display: inline-block;
+            text-shadow: 
+                0 0 30px rgba(255,255,255,0.2),
+                0 0 60px rgba(255,255,255,0.1);
+            animation: glitch 3s infinite;
+        }
+        
+        @keyframes glitch {
+            0%, 100% {
+                text-shadow: 
+                    0 0 30px rgba(255,255,255,0.2),
+                    0 0 60px rgba(255,255,255,0.1);
+            }
+            95% {
+                text-shadow: 
+                    2px 2px 0 rgba(255,255,255,0.3),
+                    -2px -2px 0 rgba(255,255,255,0.1),
+                    0 0 30px rgba(255,255,255,0.2);
+            }
+        }
+        
+        .hero-subtitle {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            opacity: 0.7;
+            animation: fadeInUp 1.5s ease-out 0.5s both;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 0.7;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Rally Announcement Banner */
+        .rally-banner {
+            background: var(--alert-red);
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+            animation: rallyPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes rallyPulse {
+            0%, 100% { background: var(--alert-red); }
+            50% { background: #ff5555; }
+        }
+        
+        .rally-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .rally-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+        
+        .rally-date {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .rally-details {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        /* Questions Section */
+        .questions {
+            padding: 6rem 2rem;
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.5) 50%, transparent 100%);
+        }
+        
+        .questions-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 4rem;
+            letter-spacing: -0.02em;
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: var(--pure-white);
+        }
+        
+        .question-block {
+            margin-bottom: 3.5rem;
+            opacity: 0;
+            transform: translateX(-50px);
+            animation: slideIn 0.8s ease-out forwards;
+            position: relative;
+            padding-left: 4rem;
+        }
+        
+        .question-block:nth-child(2) { animation-delay: 0.2s; }
+        .question-block:nth-child(3) { animation-delay: 0.4s; }
+        .question-block:nth-child(4) { animation-delay: 0.6s; }
+        .question-block:nth-child(5) { animation-delay: 0.8s; }
+        
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .question-block::before {
+            content: '🏈';
+            position: absolute;
+            left: 0;
+            top: 0.5rem;
+            font-size: 2rem;
+            opacity: 0.3;
+            animation: wobble 3s ease-in-out infinite;
+        }
+        
+        @keyframes wobble {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+        
+        .question-text {
+            font-size: clamp(1.4rem, 2.8vw, 2.3rem);
+            font-weight: 500;
+            line-height: 1.4;
+            letter-spacing: -0.02em;
+        }
+        
+        .emphasis {
+            font-style: italic;
+            font-weight: 600;
+            text-decoration: underline;
+            text-decoration-thickness: 2px;
+            text-underline-offset: 4px;
+            text-decoration-color: rgba(255,255,255,0.3);
+        }
+        
+        /* Mission Statement Section */
+        .mission {
+            padding: 6rem 2rem;
+            position: relative;
+            z-index: 1;
+            background: rgba(255,255,255,0.03);
+            border-top: 2px solid rgba(255,255,255,0.1);
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+        }
+        
+        .mission-container {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .mission-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+        }
+        
+        .mission-statement {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            font-weight: 500;
+            margin-bottom: 3rem;
+        }
+        
+        .mission-statement strong {
+            color: var(--pure-white);
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+        
+        .shield-icon {
+            font-size: 4rem;
+            margin: 2rem 0;
+            opacity: 0.5;
+            animation: shieldPulse 3s ease-in-out infinite;
+        }
+        
+        @keyframes shieldPulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+        }
+        
+        /* Disclaimer Section */
+        .disclaimer {
+            padding: 4rem 2rem;
+            position: relative;
+            z-index: 1;
+            background: rgba(255,255,255,0.02);
+        }
+        
+        .disclaimer-container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+            padding: 3rem;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(0,0,0,0.5);
+        }
+        
+        .disclaimer-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        
+        .disclaimer-text {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+        
+        .disclaimer-text em {
+            font-style: italic;
+            color: var(--pure-white);
+            font-weight: 500;
+        }
+        
+        /* CTA Section */
+        .cta-section {
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            position: relative;
+            z-index: 1;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, transparent 70%);
+        }
+        
+        .cta-container {
+            max-width: 800px;
+            text-align: center;
+        }
+        
+        .cta-text {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            margin-bottom: 3rem;
+            font-weight: 400;
+        }
+        
+        .hashtag-large {
+            font-family: 'Oswald', sans-serif;
+            font-size: 5rem;
+            font-weight: 700;
+            opacity: 0.3;
+            letter-spacing: 0.1em;
+            animation: pulse 2s ease-in-out infinite;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .hashtag-large::before,
+        .hashtag-large::after {
+            content: '🏈';
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.5;
+            animation: orbit 10s linear infinite;
+        }
+        
+        .hashtag-large::before {
+            left: -4rem;
+        }
+        
+        .hashtag-large::after {
+            right: -4rem;
+            animation-delay: 5s;
+        }
+        
+        @keyframes orbit {
+            from { transform: rotate(0deg) translateX(40px) rotate(0deg); }
+            to { transform: rotate(360deg) translateX(40px) rotate(-360deg); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.05); }
+        }
+        
+        /* Footer */
+        footer {
+            padding: 3rem 2rem;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.5) 100%);
+        }
+        
+        .footer-text {
+            font-size: 0.9rem;
+            opacity: 0.6;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            nav {
+                padding: 1.5rem 2rem;
+            }
+            
+            .logo {
+                font-size: 1.8rem;
+            }
+            
+            .massive-abe {
+                font-size: clamp(5rem, 25vw, 10rem);
+            }
+            
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .rally-title {
+                font-size: 1.8rem;
+            }
+            
+            .rally-date {
+                font-size: 1.2rem;
+            }
+            
+            .section-title,
+            .mission-title {
+                font-size: 2rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            .question-block {
+                padding-left: 3rem;
+                margin-bottom: 2.5rem;
+            }
+            
+            .mission-statement {
+                font-size: 1.3rem;
+            }
+            
+            .disclaimer-text {
+                font-size: 1.1rem;
+            }
+            
+            .hashtag-large {
+                font-size: 3rem;
+            }
+            
+            .hashtag-large::before,
+            .hashtag-large::after {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Football Icons Background -->
+    <div class="football-icon">🏈</div>
+    <div class="football-icon">🏈</div>
+    <div class="football-icon">🏈</div>
+    <div class="football-icon">🏈</div>
+    <div class="football-icon">🏈</div>
+    <div class="football-icon">🏈</div>
+    
+    <!-- Field Pattern -->
+    <div class="field-pattern"></div>
+    
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-inner">
+            <div class="logo">ABE</div>
+            <div class="nav-hashtag">#ABE</div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="massive-abe">ABE</h1>
+            <p class="hero-subtitle">Protecting the Shield</p>
+        </div>
+    </section>
+    
+    <!-- Rally Announcement -->
+    <section class="rally-banner">
+        <div class="rally-content">
+            <h2 class="rally-title">🏈 LIVE RALLY WATCH PARTY 🏈</h2>
+            <p class="rally-date">SUNDAY, DECEMBER 14TH</p>
+            <p class="rally-details">Join the movement. Be part of the change.</p>
+        </div>
+    </section>
+    
+    <!-- Questions Section -->
+    <section class="questions">
+        <div class="questions-container">
+            <h2 class="section-title">THE GRIEVANCES</h2>
+            
+            <div class="question-block">
+                <h3 class="question-text">Are you <span class="emphasis">tired of cap?</span></h3>
+            </div>
+            
+            <div class="question-block">
+                <h3 class="question-text">Sick of conduct <span class="emphasis">detrimental</span> to the longevity and companionship of the league?</h3>
+            </div>
+            
+            <div class="question-block">
+                <h3 class="question-text">Fed up with insulting trade offers and tired propaganda about how your whole team is ass while the messenger <span class="emphasis">low balls you</span> for the player who is supposedly ass?</h3>
+            </div>
+            
+            <div class="question-block">
+                <h3 class="question-text">Tired of <span class="emphasis">Fentonyl</span> flooding the streets?</h3>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Mission Statement -->
+    <section class="mission">
+        <div class="mission-container">
+            <h2 class="mission-title">OUR MISSION</h2>
+            <div class="shield-icon">🛡️</div>
+            <p class="mission-statement">
+                The time has come to <strong>remove Fentonyl and cap from our league</strong>. 
+                These toxic elements threaten the very fabric of our brotherhood. 
+                We must act now to <strong>ensure the longevity and survival of the shield</strong> — 
+                the sacred bond that unites us every Sunday.
+            </p>
+            <p class="mission-statement">
+                This is not just about fantasy football. 
+                This is about <strong>preserving what we've built together</strong>.
+            </p>
+        </div>
+    </section>
+    
+    <!-- Disclaimer Section -->
+    <section class="disclaimer">
+        <div class="disclaimer-container">
+            <h3 class="disclaimer-title">⚠️ IMPORTANT DISCLAIMER ⚠️</h3>
+            <p class="disclaimer-text">
+                The ABE Movement is <em>NOT</em> about removing any one person from our league. 
+                This is about <strong>eliminating destructive behaviors</strong> that poison our community. 
+                We stand for reform, not revenge. We fight the behavior, not the brother. 
+                <em>Everyone deserves a chance to change.</em>
+            </p>
+        </div>
+    </section>
+    
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="cta-container">
+            <p class="cta-text">
+                Join us in our fight to kill this behavior in our coveted brotherhood. 
+                <strong>The revolution begins now.</strong>
+            </p>
+            <div class="hashtag-large">#ABE</div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer>
+        <p class="footer-text">United We Stand • Divided We Fall • ABE Forever</p>
+    </footer>
+    
+    <script>
+        // Smooth scroll behavior
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Parallax effect on scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const parallax = document.querySelector('.massive-abe');
+            const icons = document.querySelectorAll('.football-icon');
+            const shield = document.querySelector('.shield-icon');
+            
+            if (parallax) {
+                parallax.style.transform = `translateY(${scrolled * 0.3}px)`;
+            }
+            
+            icons.forEach((icon, index) => {
+                const speed = 0.1 * (index + 1);
+                icon.style.transform = `rotate(-45deg) translateY(${scrolled * speed}px)`;
+            });
+            
+            if (shield) {
+                shield.style.transform = `scale(${1 + scrolled * 0.0002}) rotate(${scrolled * 0.1}deg)`;
+            }
+        });
+        
+        // Add countdown timer for rally
+        function updateCountdown() {
+            const rallyDate = new Date('December 14, 2024 12:00:00').getTime();
+            const now = new Date().getTime();
+            const distance = rallyDate - now;
+            
+            if (distance > 0) {
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                
+                const countdownElement = document.querySelector('.rally-details');
+                if (countdownElement && days >= 0) {
+                    countdownElement.innerHTML = `Join the movement in ${days} days and ${hours} hours`;
+                }
+            }
+        }
+        
+        // Update countdown every hour
+        updateCountdown();
+        setInterval(updateCountdown, 3600000);
+        
+        // Add glowing effect to important sections on scroll
+        const observerOptions = {
+            threshold: 0.5,
+            rootMargin: '0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.textShadow = '0 0 20px rgba(255,255,255,0.3)';
+                }
+            });
+        }, observerOptions);
+        
+        const importantSections = document.querySelectorAll('.mission-statement strong, .disclaimer-text em');
+        importantSections.forEach(section => {
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
